@@ -1,88 +1,103 @@
+// Copyright 2023 QMK
+// SPDX-License-Identifier: GPL-2.0-or-later
+
 #include QMK_KEYBOARD_H
+
+#include "keymap_swiss_de.h"
+#include "sendstring_swiss_de.h"
 
 #ifdef OLED_ENABLE
 #include "bitmaps.h"
 #endif
 
 enum layers {
-    _BASE  = 0,
-    _LOWER = 1,
-    _RAISE = 2
+    BASE,  // default layer
+    BRACKET,
+    MEDIA,  // media keys
+    GAME
+};
+
+// Disable autoshift on the media and gaming layers
+layer_state_t layer_state_set_user(layer_state_t state) {
+  switch (get_highest_layer(state)) {
+    // disable autoshift for select layers
+    case MEDIA:
+    case GAME:
+      autoshift_disable();
+      break;
+    //  for any other layers, enable autoshift
+    default:
+      autoshift_enable();
+      break;
+    }
+  return state;
+}
+
+// Tap Dance declarations
+enum {
+    TD_CAPSLOCK,
+};
+
+// Tap Dance definitions
+tap_dance_action_t tap_dance_actions[] = {
+    // Tap once for Shift, twice for Capslock
+    [TD_CAPSLOCK] = ACTION_TAP_DANCE_DOUBLE(OSM(MOD_LSFT),KC_CAPS_LOCK),
+
 };
 
 const uint16_t PROGMEM keymaps[][MATRIX_ROWS][MATRIX_COLS] = {
 /*
  * QWERTY
  * ,-----------------------------------------.                    ,-----------------------------------------.
- * |  `   |   1  |   2  |   3  |   4  |   5  |                    |   6  |   7  |   8  |   9  |   0  |  `   |
+ * | ESC  |   1  |   2  |   3  |   4  |   5  |                    |   6  |   7  |   8  |   9  |   0  |  `   |
  * |------+------+------+------+------+------|                    |------+------+------+------+------+------|
- * | ESC  |   Q  |   W  |   E  |   R  |   T  |                    |   Y  |   U  |   I  |   O  |   P  | Bspc |
+ * | Tab  |   Q  |   W  |   E  |   R  |   T  |                    |   Y  |   U  |   I  |   O  |   P  | Bspc |
  * |------+------+------+------+------+------|                    |------+------+------+------+------+------|
- * | Tab  |   A  |   S  |   D  |   F  |   G  |-------.    ,-------|   H  |   J  |   K  |   L  |   ;  |  '   |
- * |------+------+------+------+------+------|  MUTE |    | PAUSE |------+------+------+------+------+------|
+ * | CAPS |   A  |   S  |   D  |   F  |   G  |-------.    ,-------|   H  |   J  |   K  |   L  |   ;  |  '   |
+ * |------+------+------+------+------+------|  Mute |    | Pause |------+------+------+------+------+------|
  * |LShift|   Z  |   X  |   C  |   V  |   B  |-------|    |-------|   N  |   M  |   ,  |   .  |   /  |RShift|
  * `-----------------------------------------/       /     \      \-----------------------------------------'
- *            | LGUI | LAlt | LCTR |LOWER | /Enter  /       \Space \  |RAISE | RCTR | RAlt | RGUI |
- *            |      |      |      |      |/       /         \      \ |      |      |      |      |
+ *            | LCTL | LALT | LCMD | LGUI | /Enter  /       \Space \  | RGUI | DEL  | RALT | RCTL |
+ *            |      |      |      |  LT1 |/       /         \      \ | LT1  |      |      |      |
  *            `----------------------------------'           '------''---------------------------'
  */
 
-[_BASE] = LAYOUT_split_4x6_5(
-  KC_GRV,   KC_1,   KC_2,    KC_3,    KC_4,    KC_5,                     KC_6,    KC_7,    KC_8,    KC_9,    KC_0,  KC_GRV,
-  KC_ESC,   KC_Q,   KC_W,    KC_E,    KC_R,    KC_T,                     KC_Y,    KC_U,    KC_I,    KC_O,    KC_P,  KC_BSPC,
-  KC_TAB,   KC_A,   KC_S,    KC_D,    KC_F,    KC_G,                     KC_H,    KC_J,    KC_K,    KC_L, KC_SCLN,  KC_QUOT,
-  KC_LSFT,  KC_Z,   KC_X,    KC_C,    KC_V,    KC_B, KC_MUTE,    KC_MPLY,KC_N,    KC_M, KC_COMM,  KC_DOT, KC_SLSH,  KC_RSFT,
-                 KC_LGUI,KC_LALT,KC_LCTL, TL_LOWR, KC_ENT,      KC_SPC,  TL_UPPR, KC_RCTL, KC_RALT, KC_RGUI
+[BASE] = LAYOUT_split_4x6_5(
+    QK_GESC,   CH_1,  CH_2,    CH_3,    CH_4,    CH_5,                           CH_6,     CH_7,     CH_8,    CH_9,    CH_0,    KC_BSPC,
+    KC_TAB,    CH_Q,  CH_W,    CH_E,    CH_R,    CH_T,                           CH_Z,     CH_U,     CH_I,    CH_O,    CH_P,    CH_UDIA,
+    KC_LCTL,   CH_A,  CH_S,    CH_D,    CH_F,    CH_G,                           CH_H,     CH_J,     CH_K,    CH_L,    CH_ODIA, CH_ADIA,
+    TD(TD_CAPSLOCK), CH_Y, CH_X, CH_C,  CH_V,    CH_B,  KC_HOME,        KC_END,  CH_N,    CH_M,    CH_COMM, CH_DOT,  CH_MINS, TD(TD_CAPSLOCK),
+                      KC_HOME, KC_PGUP, KC_LCMD, MO(1), KC_SPC,         KC_ENT,  MO(2),   KC_RALT, KC_PGDN, KC_END
 ),
-/* LOWER
- * ,-----------------------------------------.                    ,-----------------------------------------.
- * |      |  F1  |  F2  |  F3  |  F4  |  F5  |                    |  F6  |  F7  |  F8  |  F9  | F10  | F11  |
- * |------+------+------+------+------+------|                    |------+------+------+------+------+------|
- * |  `   |   1  |   2  |   3  |   4  |   5  |                    |   6  |   7  |   8  |   9  |   0  | F12  |
- * |------+------+------+------+------+------|                    |------+------+------+------+------+------|
- * | Tab  |   !  |   @  |   #  |   $  |   %  |-------.    ,-------|   ^  |   &  |   *  |   (  |   )  |   |  |
- * |------+------+------+------+------+------|       |    |       |------+------+------+------+------+------|
- * | Shift|  =   |  -   |  +   |   {  |   }  |-------|    |-------|   [  |   ]  |   ;  |   :  |   \  | Shift|
- * `-----------------------------------------/       /     \      \-----------------------------------------'
- *            | LGUI | LAlt | LCTR |LOWER | /Enter  /       \Space \  |RAISE | RCTR | RAlt | RGUI |
- *            |      |      |      |      |/       /         \      \ |      |      |      |      |
- *            `----------------------------------'           '------''---------------------------'
- */
-[_LOWER] = LAYOUT_split_4x6_5(
-  _______,   KC_F1,   KC_F2,   KC_F3,   KC_F4,   KC_F5,                       KC_F6,   KC_F7,   KC_F8,   KC_F9,  KC_F10,  KC_F11,
-  KC_GRV,    KC_1,    KC_2,    KC_3,    KC_4,    KC_5,                       KC_6,    KC_7,    KC_8,    KC_9,    KC_0,  KC_F12,
-  _______, KC_EXLM,   KC_AT, KC_HASH,  KC_DLR, KC_PERC,                       KC_CIRC, KC_AMPR, KC_ASTR, KC_LPRN, KC_RPRN, KC_PIPE,
-  _______,  KC_EQL, KC_MINS, KC_PLUS, KC_LCBR, KC_RCBR, _______,       _______, KC_LBRC, KC_RBRC, KC_SCLN, KC_COLN, KC_BSLS, _______,
-                       _______, _______, _______, _______, _______,       _______, _______, _______, _______, _______
+[BRACKET] = LAYOUT_split_4x6_5(
+    CH_DEG,  CH_PLUS, CH_DQUO, CH_ASTR, CH_CCED, CH_PERC,                          CH_AMPR, CH_SLSH, CH_LPRN, CH_RPRN, CH_EQL,  KC_DEL,
+    CH_SECT, _______, _______, KC_UP,   QK_BOOT, _______,                          CH_ASTR, CH_LCBR, CH_RCBR, CH_LABK, CH_TILD, CH_HASH,
+    KC_DEL,  _______, KC_LEFT, KC_DOWN, KC_RGHT, _______,                          CH_EQL,  CH_LPRN, CH_RPRN, CH_QUOT, CH_DIAE, CH_CIRC,
+    _______, EE_CLR , _______, _______, _______, _______,   _______,     _______,  CH_PLUS, CH_LBRC, CH_RBRC, CH_AT,   CH_DLR,  CH_BSLS,
+                      _______, _______, _______, _______,   _______,     _______,    TO(3), _______, _______, _______
 ),
-/* RAISE
- * ,----------------------------------------.                    ,-----------------------------------------.
- * |      |      |      |      |      |      |                    |      |      |      |      |      |      |
- * |------+------+------+------+------+------|                    |------+------+------+------+------+------|
- * | Esc  | Ins  | Pscr | Menu |      |      |                    |      |      |  Up  |      | DLine| Bspc |
- * |------+------+------+------+------+------|                    |------+------+------+------+------+------|
- * | Tab  | LAt  | LCtl |LShift|      | Caps |-------.    ,-------|      | Left | Down | Rigth|  Del | Bspc |
- * |------+------+------+------+------+------|        |    |       |------+------+------+------+------+------|
- * |Shift | Undo |  Cut | Copy | Paste|      |-------|    |-------|      |      |      |      |      | Shift|
- * `-----------------------------------------/       /     \      \-----------------------------------------'
- *            | LGUI | LAlt | LCTR |LOWER | /Enter  /       \Space \  |RAISE | RCTR | RAlt | RGUI |
- *            |      |      |      |      |/       /         \      \ |      |      |      |      |
- *            `----------------------------------'           '------''---------------------------'
- */
-[_RAISE] = LAYOUT_split_4x6_5(
-  _______, _______ , _______ , _______ , _______ , _______,                           _______,  _______  , _______,  _______ ,  _______ ,_______,
-  _______,  KC_INS,  KC_PSCR,   KC_APP,  XXXXXXX, XXXXXXX,                        KC_PGUP, XXXXXXX,   KC_UP, XXXXXXX,C(KC_BSPC), KC_BSPC,
-  _______, KC_LALT,  KC_LCTL,  KC_LSFT,  XXXXXXX, KC_CAPS,                       KC_PGDN,  KC_LEFT, KC_DOWN, KC_RGHT,  KC_DEL, KC_BSPC,
-  _______, C(KC_Z), C(KC_X), C(KC_C), C(KC_V), XXXXXXX,  _______,       _______,  XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX,   XXXXXXX, _______,
-                         _______, _______, _______, _______, _______,       _______, _______, _______, _______, _______
+[MEDIA] = LAYOUT_split_4x6_5(
+    KC_F12,  KC_F1,   KC_F2,   KC_F3,   KC_F4,   KC_F5,                            KC_F6,   KC_F7,   KC_F8,   KC_F9,   KC_F10,  KC_F11,
+    CH_SECT, _______, _______, KC_UP,   QK_BOOT, _______,                          CH_ASTR, CH_LCBR, CH_RCBR, CH_LABK, CH_TILD, CH_HASH,
+    KC_DEL,  _______, KC_LEFT, KC_DOWN, KC_RGHT, _______,                          CH_EQL,  CH_LPRN, CH_RPRN, CH_QUOT, CH_DIAE, CH_CIRC,
+    _______, EE_CLR,  _______, _______, _______, _______,   _______,     KC_MPLY,  CH_PLUS, CH_LBRC, CH_RBRC, CH_AT,   CH_DLR,  CH_BSLS,
+                      _______, _______, _______, TO(3),     _______,     _______,  _______, _______, _______, _______
 ),
+[GAME] = LAYOUT_split_4x6_5(
+    KC_ESC,  _______, _______, _______, _______, _______,                          _______, _______, _______, _______, _______, _______,
+    _______, _______, _______, _______, _______, _______,                          _______, _______, _______, _______, _______, _______,
+    _______, _______, _______, _______, _______, _______,                          _______, _______, _______, _______, _______, _______,
+    KC_LSFT, _______, _______, _______, _______, _______,   _______,     KC_PENT,  _______, _______, _______, _______, _______, _______,
+                      _______, _______, _______, KC_SPC,    KC_LSFT,     _______,  RCTL_T(CH_M), _______,KC_F11,TO(0)
+)
 };
 
 #if defined(ENCODER_MAP_ENABLE)
 const uint16_t PROGMEM encoder_map[][NUM_ENCODERS][NUM_DIRECTIONS] = {
-    [_BASE] = { ENCODER_CCW_CW(KC_VOLD, KC_VOLU), ENCODER_CCW_CW(KC_MPRV, KC_MNXT) },
-    [_LOWER] = { ENCODER_CCW_CW(_______, _______), ENCODER_CCW_CW(_______, _______) },
-    [_RAISE] = { ENCODER_CCW_CW(_______, _______), ENCODER_CCW_CW(_______, _______) }
+    [BASE] = { ENCODER_CCW_CW(MS_WHLD, MS_WHLU), ENCODER_CCW_CW(MS_WHLD, MS_WHLU) },
+    [BRACKET] = { ENCODER_CCW_CW(MS_WHLD, MS_WHLU), ENCODER_CCW_CW(MS_WHLD, MS_WHLU) },
+    [MEDIA] = { ENCODER_CCW_CW(KC_VOLD, KC_VOLU), ENCODER_CCW_CW(KC_MPRV, KC_MNXT) },
+    [GAME] = { ENCODER_CCW_CW(MS_WHLD, MS_WHLU), ENCODER_CCW_CW(MS_WHLD, MS_WHLU) }
 };
 #endif
 
