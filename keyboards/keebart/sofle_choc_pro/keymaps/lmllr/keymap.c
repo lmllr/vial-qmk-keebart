@@ -33,17 +33,18 @@ layer_state_t layer_state_set_user(layer_state_t state) {
   return state;
 }
 
-// Tap Dance declarations
-enum {
-    TD_CAPSLOCK,
-};
+// FIXME: Vial does not support defining tap dance in the config, has to be done in the gui
+// // Tap Dance declarations
+// enum {
+//     TD_CAPSLOCK,
+// };
 
-// Tap Dance definitions
-tap_dance_action_t tap_dance_actions[] = {
-    // Tap once for Shift, twice for Capslock
-    [TD_CAPSLOCK] = ACTION_TAP_DANCE_DOUBLE(OSM(MOD_LSFT),KC_CAPS_LOCK),
+// // Tap Dance definitions
+// tap_dance_action_t tap_dance_actions[] = {
+//     // Tap once for Shift, twice for Capslock
+//     [TD_CAPSLOCK] = ACTION_TAP_DANCE_DOUBLE(OSM(MOD_LSFT),KC_CAPS_LOCK),
 
-};
+// };
 
 const uint16_t PROGMEM keymaps[][MATRIX_ROWS][MATRIX_COLS] = {
 /*
@@ -66,7 +67,7 @@ const uint16_t PROGMEM keymaps[][MATRIX_ROWS][MATRIX_COLS] = {
     QK_GESC,   CH_1,  CH_2,    CH_3,    CH_4,    CH_5,                           CH_6,     CH_7,     CH_8,    CH_9,    CH_0,    KC_BSPC,
     KC_TAB,    CH_Q,  CH_W,    CH_E,    CH_R,    CH_T,                           CH_Z,     CH_U,     CH_I,    CH_O,    CH_P,    CH_UDIA,
     KC_LCTL,   CH_A,  CH_S,    CH_D,    CH_F,    CH_G,                           CH_H,     CH_J,     CH_K,    CH_L,    CH_ODIA, CH_ADIA,
-    TD(TD_CAPSLOCK), CH_Y, CH_X, CH_C,  CH_V,    CH_B,  KC_HOME,        KC_END,  CH_N,    CH_M,    CH_COMM, CH_DOT,  CH_MINS, TD(TD_CAPSLOCK),
+    OSM(MOD_LSFT), CH_Y, CH_X, CH_C,  CH_V,      CH_B,  KC_HOME,        KC_END,  CH_N,    CH_M,    CH_COMM, CH_DOT,    CH_MINS, OSM(MOD_RSFT),
                       KC_HOME, KC_PGUP, KC_LCMD, MO(1), KC_SPC,         KC_ENT,  MO(2),   KC_RALT, KC_PGDN, KC_END
 ),
 [BRACKET] = LAYOUT_split_4x6_5(
@@ -207,14 +208,17 @@ void oled_print_right_aligned(const char *text, const uint8_t width) {
 void print_current_layer(uint8_t row) {
     char layer_str[8];
     switch (get_highest_layer(layer_state)) {
-        case _BASE:
+        case BASE:
             strcpy(layer_str, "Base");
             break;
-        case _LOWER:
-            strcpy(layer_str, "Lower");
+        case BRACKET:
+            strcpy(layer_str, "Bracket");
             break;
-        case _RAISE:
-            strcpy(layer_str, "Raise");
+        case MEDIA:
+            strcpy(layer_str, "F-Keys");
+            break;
+        case GAME:
+            strcpy(layer_str, "Gaming");
             break;
         default:
             // TODO: consider remove snprintf
